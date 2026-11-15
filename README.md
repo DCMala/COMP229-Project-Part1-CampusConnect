@@ -1,0 +1,56 @@
+# CampusConnect Lost & Found
+
+COMP229 Web Application Development · Project Part 1, Part B  
+Dylan Chibu Malala · Sole developer
+
+CampusConnect lets campus members browse and filter lost-and-found reports, register and sign in, and create, update, resolve or delete their own reports.
+
+## Run locally
+
+Install Node.js 20.19+ and Docker Desktop with Compose, or use a MongoDB Atlas cluster that supports transactions.
+
+1. From this project directory, run `npm ci`.
+2. Create `.env` from `.env.example` (`Copy-Item .env.example .env` in PowerShell, or `cp .env.example .env` in Bash).
+3. Replace the example JWT secret. Generate one with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
+4. For local MongoDB, start Docker Desktop and run `docker compose up -d --wait`. For Atlas, set `MONGODB_URI` to your own Atlas connection string with the `campusconnect` database.
+5. Run `npm run seed` if you want the three fictional demo reports.
+6. Run `npm run build` and then `npm start`. Open [http://localhost:3000](http://localhost:3000).
+
+The optional seed account is `demo@campusconnect.example` with password `CampusDemo2026!` for local demonstrations. Create a separate account for a clean walkthrough. Avoid seeding a public database.
+
+For hot reload, run `npm run server` and `npm run dev` in separate terminals. Open the Vite address shown in the terminal. Vite proxies `/api` to Express. The compiled app uses the same origin for both the UI and API.
+
+MongoDB uses a replica set for transactions. Registration creates a user in `users`. Report creation and account deletion use transactions to keep `users` and `reports` consistent. To stop the local database while preserving its data, run `docker compose down`.
+
+## REST routes
+
+| Method | Path | Access |
+| --- | --- | --- |
+| GET | /api/health | Public |
+| POST | /api/users | Public registration |
+| POST | /api/auth/login | Public login |
+| GET, PATCH, DELETE | /api/users/me | Signed-in account |
+| GET | /api/reports | Public listing |
+| POST | /api/reports | Signed-in user |
+| GET | /api/reports/mine | Signed-in user's listing |
+| GET | /api/reports/:id | Public detail |
+| PATCH, DELETE | /api/reports/:id | Report owner |
+
+Pass the issued JWT in `Authorization: Bearer <token>`. Login takes `email` and `password`. Registration also takes `name`. Reports require `title`, `description`, `location`, `type` and `category`; optional `status` defaults to `Open`. Listings return `{ reports, hasMore }` and accept `q`, `type`, `category`, `status` and `page`.
+
+## Verify and demonstrate
+
+Run `npm test` in a second terminal while Express and MongoDB are running. The integration suite exercises registration, duplicate accounts, JWT rejection, profile editing, report filtering and CRUD, ownership checks and account cleanup. Tests create and remove temporary accounts. To target a different running instance, set `TEST_API_URL`.
+
+Use the notes in the two-slide demonstration deck for a 5–10 minute walkthrough. Start with the slides, then open the app and demonstrate browsing, registration, creating a report, editing it, resolving it and deleting it. Open the API tests and MVC source to explain how the flow works. The backlog and task board are in `docs/BOARD.md`.
+
+## Source map
+
+- `src/main.jsx` — React views, routing, controlled forms, session state and API calls.
+- `server/routes/` — Express REST routes.
+- `server/controllers/` — user and report operations.
+- `server/models/` — Mongoose schemas for users and reports.
+- `server/middleware/` — JWT verification and JSON error responses.
+- `shared/options.js` — report types, categories and statuses for both tiers.
+
+Course references: COMP229 Project Part 1 brief and Week 8 React Forms and React State Management labs.
