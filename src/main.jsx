@@ -43,7 +43,8 @@ function Home() {
       <div className="actions"><Link className="button" to="/reports">Browse reports</Link><Link className="button secondary" to="/reports/new">Post a report</Link></div></div>
       <img width="320" height="320" src="/logo.webp" alt="CampusConnect Lost & Found logo" />
     </section>
-    <section><div className="section-head"><h2>Recent reports</h2><Link className="textlink" to="/reports">View all reports ↗</Link></div>
+    <section className="release-note panel"><h2>A more connected campus</h2><p>Keep your reports up to date and mark returned items as resolved so the campus community can focus on what is still missing.</p></section>
+    <section><div className="section-head"><h2>Recent reports</h2><Link className="textlink" to="/reports">View all reports</Link></div>
       <Notice error={error} />{data ? <ReportCards reports={data.reports.slice(0, 3)} /> : !error && <p role="status">Loading reports…</p>}
     </section>
   </>;
