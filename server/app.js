@@ -1,0 +1,12 @@
+import express from 'express';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import { api } from './routes/index.js';
+import { errors } from './middleware/http.js';
+export const app = express();
+app.disable('x-powered-by');
+app.use(helmet({ contentSecurityPolicy: { directives: { 'img-src': ["'self'", 'data:'], 'upgrade-insecure-requests': process.env.NODE_ENV === 'production' ? [] : null } } }));
+const authLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 40, standardHeaders: 'draft-8', legacyHeaders: false, skipSuccessfulRequests: true, message: { message: 'Too many attempts. Try again in 15 minutes.' } });
+app.use(['/api/auth/login', '/api/users'], (req, res, next) => req.method === 'POST' ? authLimit(req, res, next) : next());
+app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); }, express.json({ limit: '16kb' }), api);
+app.use(errors);

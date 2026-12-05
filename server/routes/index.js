@@ -10,6 +10,8 @@ api.get('/health', (req, res) => {
   res.status(ready ? 200 : 503).json({ database: ready ? 'connected' : 'unavailable' });
 });
 api.post('/users', users.register);
+api.get('/users', authenticate, users.list);
+api.post('/auth/logout', authenticate, users.logout);
 api.post('/auth/login', users.login);
 api.route('/users/me').all(authenticate).get(users.read).patch(users.update).delete(users.remove);
 api.route('/reports').get(reports.list).post(authenticate, reports.create);

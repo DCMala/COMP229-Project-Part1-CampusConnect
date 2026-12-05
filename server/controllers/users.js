@@ -9,7 +9,7 @@ const text = (value) => typeof value === 'string' ? value.trim() : '';
 function session(user) {
   return {
     user: profile(user),
-    token: jwt.sign({}, process.env.JWT_SECRET, {
+    token: jwt.sign({ version: user.sessionVersion ?? 0 }, process.env.JWT_SECRET, {
       subject: user.id, issuer: 'campusconnect', algorithm: 'HS256', expiresIn: '2h'
     })
   };
@@ -31,7 +31,7 @@ export async function register(req, res) {
 export async function login(req, res) {
   const { email, password } = req.body ?? {};
   if (typeof password !== 'string' || Buffer.byteLength(password) > 72) fail(401, 'Incorrect email or password.');
-  const user = await User.findOne({ email: text(email).toLowerCase() }).select('+passwordHash');
+  const user = await User.findOne({ email: text(email).toLowerCase() }).select('+passwordHash +sessionVersion');
   if (!user || !await bcrypt.compare(password, user.passwordHash)) fail(401, 'Incorrect email or password.');
   res.json(session(user));
 }
@@ -55,5 +55,17 @@ export async function remove(req, res) {
     await Report.deleteMany({ owner: req.user.id }).session(session);
     await User.deleteOne({ _id: req.user.id }).session(session);
   });
+  res.sendStatus(204);
+}
+
+// The directory reveals display names only; account CRUD is restricted to the owner.
+export async function list(req, res) {
+  const page = Number(req.query.page ?? 1);
+  if (!Number.isSafeInteger(page) || page < 1 || page > 100000) fail(400, 'Invalid page.');
+  const users = await User.find().select('name').sort({ name: 1, _id: 1 }).skip((page - 1) * 12).limit(13).lean();
+  res.json({ users: users.slice(0, 12).map(u => ({ id: String(u._id), name: u.name })), hasMore: users.length > 12 });
+}
+export async function logout(req, res) {
+  await User.updateOne({ _id: req.user.id }, { $inc: { sessionVersion: 1 } });
   res.sendStatus(204);
 }

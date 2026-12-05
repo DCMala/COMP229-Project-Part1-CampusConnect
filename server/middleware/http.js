@@ -14,8 +14,9 @@ export async function authenticate(req, res, next) {
   } catch {
     fail(401, 'Your session is invalid or expired. Sign in again.');
   }
-  req.user = await User.findById(claims.sub);
+  req.user = await User.findById(claims.sub).select('+sessionVersion');
   if (!req.user) fail(401, 'This account is unavailable.');
+  if ((claims.version ?? 0) !== req.user.sessionVersion) fail(401, 'Your session has ended. Sign in again.');
   next();
 }
 

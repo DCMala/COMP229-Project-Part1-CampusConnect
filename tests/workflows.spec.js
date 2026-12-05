@@ -1,0 +1,22 @@
+import {test,expect} from '@playwright/test';
+import fs from 'node:fs/promises';
+const folder='evidence/browser';
+test('genuine frontend CRUD, authentication and mobile layouts', async ({page})=>{
+ await fs.mkdir(folder,{recursive:true});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/');await expect(page.getByRole('heading',{name:/Find what you lost/})).toBeVisible();await page.screenshot({path:folder+'/01-home.png',fullPage:true});
+ await page.getByRole('link',{name:'Post a report',exact:true}).first().click();await expect(page).toHaveURL(/login/);
+ await page.getByRole('link',{name:/Create an account/}).click();
+ const email=`browser-${Date.now()}@example.test`;
+ await page.getByLabel('Full name').fill('Browser Campus Tester');await page.getByLabel('Email',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill('CampusConnect42!');
+ await page.screenshot({path:folder+'/02-register.png',fullPage:true}); await page.getByRole('button',{name:'Create account',exact:true}).click();await expect(page).toHaveURL(/reports\/new/);
+ await page.getByLabel('Item title').fill('Silver USB adapter');await page.getByLabel('Campus location').fill('Progress campus library');await page.getByLabel('Description',{exact:true}).fill('Silver adapter found beside the library study desks.');await page.screenshot({path:folder+'/03-report-form.png',fullPage:true});await page.getByRole('button',{name:'Publish report'}).click();await expect(page.getByRole('heading',{name:'Silver USB adapter'})).toBeVisible();
+ await page.screenshot({path:folder+'/04-detail.png',fullPage:true});await page.getByRole('link',{name:'Edit report',exact:true}).click();await page.getByLabel('Status',{exact:true}).selectOption('Resolved');await page.getByRole('button',{name:'Save changes'}).click();await expect(page.getByText('Resolved',{exact:true})).toBeVisible();await page.screenshot({path:folder+'/05-resolved.png',fullPage:true});
+ await page.getByRole('link',{name:'Browse',exact:true}).click();await page.getByLabel('Search',{exact:true}).fill('Silver USB adapter');await page.getByRole('button',{name:'Apply filters'}).click();await expect(page.getByRole('heading',{name:'Silver USB adapter'})).toBeVisible();await page.screenshot({path:folder+'/06-browse.png',fullPage:true});
+ await page.getByRole('link',{name:'Users',exact:true}).click();await expect(page.getByRole('heading',{name:'Browser Campus Tester',exact:true})).toBeVisible();await page.screenshot({path:folder+'/07-users.png',fullPage:true});
+ await page.getByRole('link',{name:'My profile',exact:true}).click();await page.getByLabel('Full name').fill('Updated Browser Tester');await page.getByRole('button',{name:'Save account'}).click();await expect(page.getByRole('status')).toHaveText('Account updated.');await page.screenshot({path:folder+'/08-profile.png',fullPage:true});
+ await page.getByRole('button',{name:'Sign out',exact:true}).click();await expect(page.getByRole('link',{name:'Sign in',exact:true})).toBeVisible();await page.goto('/login');await page.getByLabel('Email',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill('wrong');await page.getByRole('button',{name:'Sign in',exact:true}).click();await expect(page.getByRole('alert')).toHaveText('Incorrect email or password.');await page.screenshot({path:folder+'/09-login-error.png',fullPage:true});
+ await page.getByLabel('Password',{exact:true}).fill('CampusConnect42!');await page.getByRole('button',{name:'Sign in',exact:true}).click();await expect(page).toHaveURL(/my-reports/);await page.getByRole('link',{name:'Silver USB adapter',exact:true}).click();page.on('dialog',d=>d.accept());await page.getByRole('button',{name:'Delete report'}).click();await expect(page.getByText('No reports match this view.')).toBeVisible();
+ await page.getByRole('link',{name:'My profile',exact:true}).click();await page.getByRole('button',{name:'Delete account'}).click();await expect(page).toHaveURL(/\/$/);
+ await page.setViewportSize({width:390,height:844});await page.goto('/');await expect(page.getByRole('heading',{name:/Find what you lost/})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);await page.screenshot({path:folder+'/10-mobile.png',fullPage:true});expect(errors).toEqual([]);
+});

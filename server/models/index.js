@@ -5,6 +5,7 @@ const string = (maxlength, minlength = 1) => ({ type: String, required: true, tr
 
 const user = new mongoose.Schema({
   name: string(80, 2),
+  sessionVersion: { type: Number, default: 0, select: false },
   email: { ...string(160), lowercase: true, unique: true, match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ },
   passwordHash: { ...string(100), select: false }
 }, { timestamps: true });

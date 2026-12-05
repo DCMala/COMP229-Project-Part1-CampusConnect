@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { categories, statuses, types } from '../shared/options';
 import './style.css';
+import { Field, Notice, ReportCards } from './components';
 
 const emptyReport = { title: '', location: '', type: 'Lost', category: 'Electronics', description: '', status: 'Open' };
 const reportFields = ['title', 'location', 'type', 'category', 'description', 'status'];
@@ -14,7 +15,8 @@ async function api(path, { method = 'GET', data, token, signal } = {}) {
     body: data ? JSON.stringify(data) : undefined
   });
   if (response.status === 204) return;
-  const result = await response.json();
+  const result = await response.json().catch(() => ({ message: 'The service is unavailable. Please try again.' }));
+  if (response.status === 401 && token) window.dispatchEvent(new Event('campusconnect:expired'));
   if (!response.ok) throw Object.assign(new Error(result.message), { status: response.status });
   return result;
 }
@@ -31,29 +33,6 @@ function useData(path, token) {
   return state.path === path && state.token === token ? state : {};
 }
 
-function Field({ name, label, values, set, options, multiline, ...props }) {
-  const attributes = {
-    name, value: values[name], onChange: event => set({ ...values, [name]: event.target.value }), ...props
-  };
-  return <label>{label}{options ? <select {...attributes}>{options.map(option => (
-    <option key={option} value={option}>{option || 'All'}</option>
-  ))}</select> : multiline ? <textarea rows="5" {...attributes} /> : <input {...attributes} />}</label>;
-}
-
-function Notice({ error }) {
-  return error ? <p className="error" role="alert">{error}</p> : null;
-}
-
-function ReportCards({ reports }) {
-  if (!reports.length) return <p className="panel">No reports match this view.</p>;
-  return <div className="cards">{reports.map(item => <article className="card" key={item._id}>
-    <div className="row"><span className={'badge ' + item.type.toLowerCase()}>{item.type}</span><span className="small">{item.status}</span></div>
-    <h3><Link to={'/reports/' + item._id}>{item.title}</Link></h3>
-    <p className="small">{item.category} · {item.location}</p>
-    <p className="excerpt">{item.description}</p>
-    <Link className="textlink" to={'/reports/' + item._id}>View report <span aria-hidden="true">↗</span></Link>
-  </article>)}</div>;
-}
 
 function Home() {
   const { data, error } = useData('/reports?status=Open');
@@ -62,7 +41,7 @@ function Home() {
       <div><p className="eyebrow">CAMPUS LOST & FOUND</p><h1>Find what you lost.<br />Help return what you found.</h1>
       <p>Browse reports from your campus community or share where an item went missing or turned up.</p>
       <div className="actions"><Link className="button" to="/reports">Browse reports</Link><Link className="button secondary" to="/reports/new">Post a report</Link></div></div>
-      <img src="/logo.png" alt="CampusConnect Lost & Found logo" />
+      <img width="320" height="320" src="/logo.webp" alt="CampusConnect Lost & Found logo" />
     </section>
     <section><div className="section-head"><h2>Recent reports</h2><Link className="textlink" to="/reports">View all reports ↗</Link></div>
       <Notice error={error} />{data ? <ReportCards reports={data.reports.slice(0, 3)} /> : !error && <p role="status">Loading reports…</p>}
@@ -122,7 +101,7 @@ function AuthForm({ signup = false, onSession }) {
     }}>
       {signup && <Field name="name" label="Full name" autoComplete="name" values={values} set={set} required minLength={2} maxLength={80} />}
       <Field name="email" label="Email" type="email" autoComplete="email" values={values} set={set} required maxLength={160} />
-      <Field name="password" label="Password" type="password" autoComplete={signup ? 'new-password' : 'current-password'} values={values} set={set} required minLength={signup ? 8 : undefined} />
+      <Field name="password" label="Password" type="password" autoComplete={signup ? 'new-password' : 'current-password'} maxLength={72} values={values} set={set} required minLength={signup ? 8 : undefined} />
       <Notice error={error} /><button disabled={busy}>{signup ? 'Create account' : 'Sign in'}</button>
       <Link className="textlink" to={signup ? '/login' : '/register'} state={{ next }}>{signup ? 'Already registered? Sign in' : 'New to CampusConnect? Create an account'}</Link>
     </form>
@@ -190,7 +169,7 @@ function Account({ session, onSession }) {
   const [saved, setSaved] = useState(false);
   const { error, busy, submit } = useSubmit();
   const navigate = useNavigate();
-  return <section className="narrow"><h1>My account</h1>
+  return <section className="narrow"><h1>My profile</h1>
     <form className="panel stack" onChange={() => setSaved(false)} onSubmit={event => {
       event.preventDefault();
       submit(async () => {
@@ -219,8 +198,18 @@ function Account({ session, onSession }) {
   }
 }
 
+function Users({ token }) {
+  const [page, setPage] = useState(1);
+  const { data, error } = useData('/users?page=' + page, token);
+  return <section><h1>Campus members</h1><p>Connect through shared reports. Member email addresses stay private.</p>
+    <Notice error={error} />{data ? <><div className="cards">{data.users.map(user => <article className="card" key={user.id}><h2>{user.name}</h2><p className="small">CampusConnect member</p></article>)}</div>
+    <div className="actions pagination"><button disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page}</span><button disabled={!data.hasMore} onClick={() => setPage(page + 1)}>Next</button></div></> : !error && <p role="status">Loading members…</p>}
+    <p className="pagination"><Link className="textlink" to="/account">Manage my profile</Link></p>
+  </section>;
+}
+
 function initialSession() {
-  try { return JSON.parse(sessionStorage.getItem('campusconnect.session')); } catch { return null; }
+  try { const value = JSON.parse(sessionStorage.getItem('campusconnect.session')); return typeof value?.token === 'string' && value?.user?.id ? value : null; } catch { return null; }
 }
 
 function App() {
@@ -234,21 +223,29 @@ function App() {
   }
   const protectedPage = element => session ? element : <Navigate to="/login" state={{ next: location.pathname }} replace />;
   useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
+  useEffect(() => {
+    const expire = () => { onSession(null); navigate('/login', { replace: true }); };
+    window.addEventListener('campusconnect:expired', expire);
+    return () => window.removeEventListener('campusconnect:expired', expire);
+  }, []);
+  useEffect(() => { if (session?.token) api('/users/me', { token: session.token }).catch(() => {}); }, [session?.token]);
+
   return <>
-    <header><nav className="wrap nav" aria-label="Primary">
+    <a href="#main" className="skip">Skip to content</a><header><nav className="wrap nav" aria-label="Primary">
       <Link to="/" className="brand">CampusConnect <span>Lost & Found</span></Link>
       <div className="navlinks"><NavLink to="/reports" end>Browse</NavLink>
-      {session ? <><NavLink to="/my-reports">My reports</NavLink><NavLink to="/account">Account</NavLink>
-        <button className="secondary" onClick={() => { onSession(null); navigate('/'); }}>Sign out</button></>
+      {session ? <><NavLink to="/my-reports">My reports</NavLink><NavLink to="/users">Users</NavLink><NavLink to="/account">My profile</NavLink>
+        <button className="secondary" onClick={async () => { try { await api('/auth/logout', { method: 'POST', token: session.token }); onSession(null); navigate('/'); } catch (error) { window.alert(error.message); } }}>Sign out</button></>
         : <Link className="button secondary" to="/login">Sign in</Link>}</div>
     </nav></header>
-    <main className="wrap"><Routes>
+    <main id="main" className="wrap"><Routes>
       <Route path="/" element={<Home />} />
       <Route path="/reports" element={<Browse key="browse" />} />
       <Route path="/reports/new" element={protectedPage(<ReportForm session={session} />)} />
       <Route path="/reports/:id" element={<Detail key="detail" session={session} />} />
       <Route path="/reports/:id/edit" element={protectedPage(<Detail key="edit" session={session} edit />)} />
       <Route path="/my-reports" element={protectedPage(<Browse key="mine" mine token={session?.token} />)} />
+      <Route path="/users" element={protectedPage(<Users token={session?.token} />)} />
       <Route path="/account" element={protectedPage(<Account session={session} onSession={onSession} />)} />
       <Route path="/login" element={<AuthForm key="login" onSession={onSession} />} />
       <Route path="/register" element={<AuthForm key="register" signup onSession={onSession} />} />
