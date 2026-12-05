@@ -35,7 +35,7 @@ function useData(path, token) {
 
 
 function Home() {
-  const { data, error } = useData('/reports?status=Open');
+  const { data, error } = useData('/reports?status=Open&limit=3');
   return <>
     <section className="hero">
       <div><p className="eyebrow">CAMPUS LOST & FOUND</p><h1>Find what you lost.<br />Help return what you found.</h1>
@@ -186,7 +186,7 @@ function Account({ session, onSession }) {
         if (window.confirm('Permanently delete your account and all your reports?')) submit(async () => {
           await api('/users/me', { method: 'DELETE', token: session.token });
           onSession(null);
-          navigate('/');
+          window.location.assign('/');
         });
       }}>Delete account</button></div>
     </form>
@@ -235,7 +235,7 @@ function App() {
       <Link to="/" className="brand">CampusConnect <span>Lost & Found</span></Link>
       <div className="navlinks"><NavLink to="/reports" end>Browse</NavLink>
       {session ? <><NavLink to="/my-reports">My reports</NavLink><NavLink to="/users">Users</NavLink><NavLink to="/account">My profile</NavLink>
-        <button className="secondary" onClick={async () => { try { await api('/auth/logout', { method: 'POST', token: session.token }); onSession(null); navigate('/'); } catch (error) { window.alert(error.message); } }}>Sign out</button></>
+        <button className="secondary" onClick={async () => { try { await api('/auth/logout', { method: 'POST', token: session.token }); onSession(null); window.location.assign('/'); } catch (error) { window.alert(error.message); } }}>Sign out</button></>
         : <Link className="button secondary" to="/login">Sign in</Link>}</div>
     </nav></header>
     <main id="main" className="wrap"><Routes>
