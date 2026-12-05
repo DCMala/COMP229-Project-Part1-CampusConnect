@@ -64,6 +64,19 @@ test('MongoDB connection, user CRUD, JWT and report CRUD', async t => {
     await call(path, 204, { method: 'DELETE', token: owner.token });
     await call(path, 404);
   });
+  await t.test('authenticated directory privacy and logout revocation', async () => {
+    await call('/users', 401);
+    const directory = await call('/users', 200, { token: other.token });
+    assert.ok(directory.users.some(user => user.id === other.user.id));
+    assert.ok(directory.users.every(user => Object.keys(user).sort().join(',') === 'id,name'));
+    await call('/users?page=-1', 400, { token: other.token });
+    const login = await call('/auth/login', 200, { method: 'POST', data: credentials });
+    await call('/auth/logout', 204, { method: 'POST', token: login.token });
+    await call('/users/me', 401, { token: login.token });
+    await call('/users/me', 401, { token: owner.token });
+    owner = await call('/auth/login', 200, { method: 'POST', data: credentials });
+    accounts.push(owner.token);
+  });
   await t.test('account deletion removes reports and invalidates account access', async () => {
     const created = await call('/reports', 201, { method: 'POST', token: owner.token, data: draft });
     await call('/users/me', 204, { token: owner.token, method: 'DELETE' });

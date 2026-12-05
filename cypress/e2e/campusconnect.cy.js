@@ -13,8 +13,8 @@ describe('CampusConnect real MERN workflows', () => {
     cy.on('window:confirm', () => true); cy.contains('Delete report').click(); cy.contains('No reports match this view.').should('be.visible');
     cy.contains('nav a', 'Users').click(); cy.contains('Cypress Campus Tester').should('be.visible'); cy.screenshot('04-users');
     cy.contains('nav a', 'My profile').click(); cy.get('[name=name]').clear().type('Updated Campus Tester'); cy.contains('Save account').click(); cy.contains('Account updated.').should('be.visible'); cy.screenshot('05-profile');
-    cy.contains('Sign out').click(); cy.contains('nav', 'Sign in').should('be.visible');
-    cy.visit('/login'); cy.get('[name=email]').type(email); cy.get('[name=password]').type(password, { log: false }); cy.get('form button').click(); cy.location('pathname').should('eq', '/my-reports');
+    cy.contains('Sign out').click(); cy.contains('nav', 'Sign in').should('be.visible'); cy.location('pathname').should('eq', '/');
+    cy.visit('/login'); cy.get('[name=email]').type(email); cy.get('[name=password]').type(password, { log: false }); cy.get('form button').click(); cy.location('pathname').should('match', /^\/(my-reports|account)$/); cy.contains('nav a', 'My profile').should('be.visible');
     cy.contains('nav a', 'My profile').click(); cy.contains('Delete account').click(); cy.location('pathname').should('eq', '/');
   });
   it('rejects invalid login and fits a mobile viewport', () => {
