@@ -1,0 +1,2 @@
+import { defineConfig } from '@playwright/test';
+export default defineConfig({ testDir: './tests', workers: 1, reporter: [['list'],['html',{outputFolder:'evidence/playwright-report',open:'never'}]], use: { baseURL: process.env.TEST_BASE_URL || 'http://127.0.0.1:3000', browserName:'chromium', launchOptions:{args:['--no-sandbox']}, screenshot:'only-on-failure', video:'off', trace:'retain-on-failure' } });
