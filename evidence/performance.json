@@ -1,0 +1,14 @@
+{
+  "measuredAt": "2026-12-05T22:20:30.929Z",
+  "method": "Actual filesystem byte counts of original Part 1 PNG and final WebP, same supplied brand image. No simulated timing or Lighthouse score.",
+  "originalLogoBytes": 1099040,
+  "optimizedLogoBytes": 22898,
+  "savedBytes": 1076142,
+  "reductionPercent": 97.92,
+  "otherImprovements": [
+    "Home requests at most three reports instead of twelve",
+    "Read-only report listings use Mongoose lean() and omit __v",
+    "Hashed production assets have a one-year immutable cache locally; Vercel serves them through its asset CDN",
+    "MongoDB connections are reused per warm function with a five-connection pool"
+  ]
+}

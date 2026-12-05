@@ -9,17 +9,19 @@ const samples = [
   { title: 'Black canvas backpack', location: 'Building A · room 204', type: 'Lost', category: 'Bags', description: 'Small canvas backpack left by the back row after the afternoon class.' }
 ];
 if (!process.env.MONGODB_URI) throw new Error('Set MONGODB_URI in .env.');
+const { SEED_EMAIL, SEED_PASSWORD } = process.env;
+if (!SEED_EMAIL || typeof SEED_PASSWORD !== 'string' || SEED_PASSWORD.length < 8 || Buffer.byteLength(SEED_PASSWORD) > 72) throw new Error('For local seed data, set SEED_EMAIL and SEED_PASSWORD (8 characters minimum, 72 bytes maximum).');
 await mongoose.connect(process.env.MONGODB_URI);
 try {
   await Promise.all([User.init(), Report.init()]);
-  const passwordHash = await bcrypt.hash('CampusDemo2026!', 12);
-  const user = await User.findOneAndUpdate({ email: 'demo@campusconnect.example' }, {
+  const passwordHash = await bcrypt.hash(SEED_PASSWORD, 12);
+  const user = await User.findOneAndUpdate({ email: SEED_EMAIL.trim().toLowerCase() }, {
     $setOnInsert: { name: 'Campus Demo', passwordHash }
   }, { upsert: true, new: true, runValidators: true });
   for (const report of samples) {
     await Report.updateOne({ owner: user.id, title: report.title }, { $setOnInsert: report }, { upsert: true, runValidators: true });
   }
-  console.log('Demo reports ready. Sign in as demo@campusconnect.example with CampusDemo2026!');
+  console.log('Fictional demo reports ready for your configured seed account.');
 } finally {
   await mongoose.disconnect();
 }

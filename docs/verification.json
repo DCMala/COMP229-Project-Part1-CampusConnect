@@ -1,0 +1,128 @@
+[
+  {
+    "id": "A1",
+    "requirement": "Home, site name/logo, object list, signup/signin",
+    "status": "Pass",
+    "evidence": "Production Home, auth pages and screenshots"
+  },
+  {
+    "id": "A2",
+    "requirement": "Authenticated navigation, Users, Myprofile, signout, current location",
+    "status": "Pass",
+    "evidence": "Production directory/profile; NavLink; live logout"
+  },
+  {
+    "id": "A3",
+    "requirement": "User and report CRUD in frontend and backend",
+    "status": "Pass",
+    "evidence": "API suite + Cypress + live create/read/update/delete"
+  },
+  {
+    "id": "A4",
+    "requirement": "React connects to Express CRUD API",
+    "status": "Pass",
+    "evidence": "Same-origin fetch; Vercel API; persisted Atlas records"
+  },
+  {
+    "id": "A5",
+    "requirement": "Working repository, organized project and sole-member commits",
+    "status": "Pass",
+    "evidence": "Existing CampusConnect repository; PR #1/#2"
+  },
+  {
+    "id": "A6",
+    "requirement": "Agile backlog and task board",
+    "status": "Pass",
+    "evidence": "Existing GitHub Project #2 + linked issues + backlog PDF"
+  },
+  {
+    "id": "A7a",
+    "requirement": "Slide 1 logo, student name/ID, course/project information",
+    "status": "Pass",
+    "evidence": "Updated two-slide native presentation"
+  },
+  {
+    "id": "A7b",
+    "requirement": "Slide 2 real photo, full name and role",
+    "status": "Pass",
+    "evidence": "Original real photo retained; sole developer label"
+  },
+  {
+    "id": "A7c-f",
+    "requirement": "5-10-minute audible demonstration of pages and code",
+    "status": "Pending",
+    "evidence": "Dylan must record/upload; timed script provided"
+  },
+  {
+    "id": "B1",
+    "requirement": "Complete, appealing, responsive cloud application and cloud DB",
+    "status": "Pass",
+    "evidence": "Vercel + Atlas, genuine screenshots; 390 px E2E check"
+  },
+  {
+    "id": "B2a",
+    "requirement": "Execute component/page unit tests and capture results",
+    "status": "Pass",
+    "evidence": "7 React tests; GitHub Actions result screenshot"
+  },
+  {
+    "id": "B2b",
+    "requirement": "Execute E2E tests",
+    "status": "Pass",
+    "evidence": "2 Cypress scenarios; screenshots and genuine MP4"
+  },
+  {
+    "id": "B2c",
+    "requirement": "Course AI Cypress/Chrome Recorder recording, export and generated code",
+    "status": "Pending",
+    "evidence": "Cypress MP4 is present; DevTools Recorder JSON/export still needed"
+  },
+  {
+    "id": "B2d",
+    "requirement": "Measure and improve performance",
+    "status": "Pass",
+    "evidence": "Byte-count comparison 97.92% logo reduction; bounded list/read optimizations"
+  },
+  {
+    "id": "B2e",
+    "requirement": "Deploy, supply URL and confirm functional behavior",
+    "status": "Pass",
+    "evidence": "Live registration, auth, navigation, profile/report CRUD verified"
+  },
+  {
+    "id": "B2f",
+    "requirement": "Branch, PR, merge, production content change and before/after shots",
+    "status": "Pass",
+    "evidence": "PR #2, main merge, live paragraph and genuine screenshots"
+  },
+  {
+    "id": "B3",
+    "requirement": "EDD v3 with logo, wireframes, screenshots and design strategy",
+    "status": "Pass",
+    "evidence": "EDD v3 PDF covers all final views and architecture"
+  },
+  {
+    "id": "B4",
+    "requirement": "Working project GitHub repository",
+    "status": "Pass",
+    "evidence": "Existing repo updated; commits and merged PRs"
+  },
+  {
+    "id": "B5",
+    "requirement": "Final backlog and Agile task board",
+    "status": "Pass",
+    "evidence": "Final backlog PDF; existing board updated"
+  },
+  {
+    "id": "B6",
+    "requirement": "No additional Part B demo video required",
+    "status": "Not applicable",
+    "evidence": "Part A video still required; Part 3 video is separate"
+  },
+  {
+    "id": "S1",
+    "requirement": "Project ZIP, EDD v3 PDF, repository/site URLs, backlog PDF",
+    "status": "Pass",
+    "evidence": "Deliverables and docs/LINKS.md; secrets excluded"
+  }
+]

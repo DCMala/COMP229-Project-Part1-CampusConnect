@@ -1,0 +1,23 @@
+{
+  "url": "https://campusconnect-dylan-malala.vercel.app/api/health",
+  "checkedAt": "2026-12-05",
+  "requests": [
+    {
+      "error": "HTTP Error 503: Service Unavailable"
+    },
+    {
+      "status": 200,
+      "body": {
+        "database": "connected"
+      },
+      "durationMs": 3014.3
+    },
+    {
+      "status": 200,
+      "body": {
+        "database": "connected"
+      },
+      "durationMs": 3322.1
+    }
+  ]
+}
